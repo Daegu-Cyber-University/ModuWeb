@@ -568,11 +568,11 @@ export class WAT {
 					this._setupMemoryMonitoring();
 				}
 
-				// Auto cleanup on page unload
-				this._addGlobalEventListener('beforeunload', 'cleanup');
-				
-				// Cleanup on page hide (mobile support)
-				this._addGlobalEventListener('pagehide', 'cleanup');
+				// 페이지를 떠날 때(pagehide)는 진행 중인 낭독·음성 인식만 멈춘다 — 위젯은 정리하지 않는다.
+				// cleanup()을 걸면 뒤로 가기로 bfcache에서 돌아왔을 때 위젯이 동작하지 않는다.
+				// beforeunload는 이탈이 취소돼도(이탈 확인 창에서 머물기 등) 발생하므로 쓰지 않는다.
+				// 실제로 페이지가 닫히면 타이머·리스너·DOM은 브라우저가 버린다.
+				this._addGlobalEventListener('pagehide', 'pageHide');
 
 				// Log initial memory state
 				this._logMemoryUsage('initialization complete');
@@ -1218,7 +1218,7 @@ export class WAT {
 				mouseMove: this._handleMouseMove.bind(this),
 				doubleClick: this._handleDoubleClick.bind(this),
 				mouseUp: this._handleMouseUp.bind(this),
-				cleanup: this.cleanup.bind(this)
+				pageHide: this._handlePageHide.bind(this)
 			};
 			
 			// Store bound handlers in Map (바인딩된 핸들러를 Map에 저장)
@@ -1538,6 +1538,21 @@ export class WAT {
 			} else if (dataAttr === 'diction') {
 				this.toggleDiction();
 			}
+		}
+
+		/**
+		 * 페이지를 떠날 때(pagehide) 진행 중인 낭독과 음성 인식(마이크)을 멈춥니다
+		 * @returns {void}
+		 * @description 위젯은 그대로 둔다 — bfcache에 저장된 페이지로 돌아오면(pageshow persisted) 그대로 다시 쓴다.
+		 *              자동 낭독·음성 명령은 끄고 패널 버튼 상태도 맞추며, 포커스 낭독은 모드를 유지하고 발화만 취소한다.
+		 * @private
+		 */
+		_handlePageHide() {
+			if (this._destroyed) return;
+			if (this.ttsManager && typeof this.ttsManager.stopSpeechForPageHide === 'function') {
+				this.ttsManager.stopSpeechForPageHide();
+			}
+			this.stopAllSTT();
 		}
 
 		/**

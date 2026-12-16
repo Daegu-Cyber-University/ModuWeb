@@ -7228,6 +7228,22 @@ var WATPlugin = (function (exports) {
 		}
 
 		/**
+		 * 페이지를 떠날 때(pagehide) 진행 중인 낭독을 멈춥니다. 매니저와 리스너는 그대로 둔다.
+		 * 자동 낭독은 끄고 버튼 상태도 돌린다. 포커스 낭독은 켜 두는 모드라 유지하고 진행 중인 발화만 취소한다
+		 * (뒤로 가기로 bfcache에서 돌아왔을 때 모드가 꺼져 있으면 혼란스럽다).
+		 */
+		stopSpeechForPageHide() {
+			if (this.currentState === this.states.AUTO_TTS) {
+				if (this.autoTTS) this.autoTTS.stop();
+				this._setState(this.states.INACTIVE);
+				this._updateUI();
+			}
+			if (window.speechSynthesis) {
+				window.speechSynthesis.cancel();
+			}
+		}
+
+		/**
 		 * TTS 매니저를 완전히 정리합니다.
 		 * 플러그인 cleanup(destroy) 시 호출해 리스너, 타이머, 진행 중인 발화를 모두 해제합니다.
 		 */
@@ -8613,11 +8629,11 @@ var WATPlugin = (function (exports) {
 						this._setupMemoryMonitoring();
 					}
 
-					// Auto cleanup on page unload
-					this._addGlobalEventListener('beforeunload', 'cleanup');
-					
-					// Cleanup on page hide (mobile support)
-					this._addGlobalEventListener('pagehide', 'cleanup');
+					// 페이지를 떠날 때(pagehide)는 진행 중인 낭독·음성 인식만 멈춘다 — 위젯은 정리하지 않는다.
+					// cleanup()을 걸면 뒤로 가기로 bfcache에서 돌아왔을 때 위젯이 동작하지 않는다.
+					// beforeunload는 이탈이 취소돼도(이탈 확인 창에서 머물기 등) 발생하므로 쓰지 않는다.
+					// 실제로 페이지가 닫히면 타이머·리스너·DOM은 브라우저가 버린다.
+					this._addGlobalEventListener('pagehide', 'pageHide');
 
 					// Log initial memory state
 					this._logMemoryUsage('initialization complete');
@@ -9263,7 +9279,7 @@ var WATPlugin = (function (exports) {
 					mouseMove: this._handleMouseMove.bind(this),
 					doubleClick: this._handleDoubleClick.bind(this),
 					mouseUp: this._handleMouseUp.bind(this),
-					cleanup: this.cleanup.bind(this)
+					pageHide: this._handlePageHide.bind(this)
 				};
 				
 				// Store bound handlers in Map (바인딩된 핸들러를 Map에 저장)
@@ -9583,6 +9599,21 @@ var WATPlugin = (function (exports) {
 				} else if (dataAttr === 'diction') {
 					this.toggleDiction();
 				}
+			}
+
+			/**
+			 * 페이지를 떠날 때(pagehide) 진행 중인 낭독과 음성 인식(마이크)을 멈춥니다
+			 * @returns {void}
+			 * @description 위젯은 그대로 둔다 — bfcache에 저장된 페이지로 돌아오면(pageshow persisted) 그대로 다시 쓴다.
+			 *              자동 낭독·음성 명령은 끄고 패널 버튼 상태도 맞추며, 포커스 낭독은 모드를 유지하고 발화만 취소한다.
+			 * @private
+			 */
+			_handlePageHide() {
+				if (this._destroyed) return;
+				if (this.ttsManager && typeof this.ttsManager.stopSpeechForPageHide === 'function') {
+					this.ttsManager.stopSpeechForPageHide();
+				}
+				this.stopAllSTT();
 			}
 
 			/**

@@ -213,6 +213,22 @@ export class TTSManager {
 	}
 
 	/**
+	 * 페이지를 떠날 때(pagehide) 진행 중인 낭독을 멈춥니다. 매니저와 리스너는 그대로 둔다.
+	 * 자동 낭독은 끄고 버튼 상태도 돌린다. 포커스 낭독은 켜 두는 모드라 유지하고 진행 중인 발화만 취소한다
+	 * (뒤로 가기로 bfcache에서 돌아왔을 때 모드가 꺼져 있으면 혼란스럽다).
+	 */
+	stopSpeechForPageHide() {
+		if (this.currentState === this.states.AUTO_TTS) {
+			if (this.autoTTS) this.autoTTS.stop();
+			this._setState(this.states.INACTIVE);
+			this._updateUI();
+		}
+		if (window.speechSynthesis) {
+			window.speechSynthesis.cancel();
+		}
+	}
+
+	/**
 	 * TTS 매니저를 완전히 정리합니다.
 	 * 플러그인 cleanup(destroy) 시 호출해 리스너, 타이머, 진행 중인 발화를 모두 해제합니다.
 	 */
