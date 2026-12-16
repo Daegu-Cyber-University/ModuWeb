@@ -760,7 +760,12 @@ export class WAT {
 				this.speechSynthesis.cancel();
 				this.state.set('plugin.currentUtterance', null);
 			}
-			
+
+			// 6-1. Clean up STT (켜진 음성 명령의 인식·타이머·상태창 정리 — 남겨 두면 인식이 끝날 때마다 다시 시작한다)
+			if (this.sttManager && typeof this.sttManager.destroy === 'function') {
+				this.sttManager.destroy();
+			}
+
 			// 7. Clean up WeakMap and cache
 			this._originalStyleMap = new WeakMap();
 			this._invalidateCache();
