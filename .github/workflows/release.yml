@@ -57,3 +57,5 @@ jobs:
             moduweb-v${{ steps.version.outputs.VERSION }}.tar.gz
           draft: false
           prerelease: ${{ contains(github.ref, '-beta') || contains(github.ref, '-alpha') || contains(github.ref, '-rc') }}
+          # 2.3.x 유지보수 브랜치의 릴리스는 최신(2.4.x 이상)을 가리지 않도록 Latest로 표시하지 않는다
+          make_latest: false
