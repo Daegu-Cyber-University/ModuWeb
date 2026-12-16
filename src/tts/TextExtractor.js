@@ -93,7 +93,7 @@ export class TextExtractor {
 	 * const text = this.generateTextToRead(buttonElement, 'button');
 	 */
 	generateTextToRead(element, tagName) {
-		let textToRead = '';
+		let textToRead;
 		const lang = this.plugin.language || Localization.DEFAULT_LANGUAGE;
 
 		switch (tagName) {
@@ -314,7 +314,7 @@ export class TextExtractor {
 		const title = element.title || '';
 		const ariaLabel = element.getAttribute('aria-label') || '';
 		
-		let text = '';
+		let text;
 		
 		if (ariaLabel) {
 			text = ariaLabel;

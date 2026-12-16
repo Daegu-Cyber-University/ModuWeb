@@ -1,7 +1,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-// ESLint 9 flat config — ESLint 8의 .eslintrc.json과 같은 규칙
+// ESLint flat config — 규칙은 ESLint 8 시절 .eslintrc.json과 같다
 export default [
 	js.configs.recommended,
 	{
