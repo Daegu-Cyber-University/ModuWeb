@@ -16,6 +16,9 @@
 - **ESLint 10과 Node 26으로 올림**: Node 26이 2026-10-28부터 Active LTS(지원 2029-04까지)이고 24는 유지보수 LTS로 넘어가, `.nvmrc`(로컬·CI 공용)를 26으로 바꿨다. ESLint는 10으로 올렸다(10은 Node 20.19 이상 필요). 10의 `eslint:recommended`에 추가된 규칙 중 `no-useless-assignment`가 `TextExtractor`의 쓰이지 않는 초기값 `''` 2곳을 오류로 잡아, 모든 분기에서 값이 대입되는 것을 확인하고 초기값을 없앴다(동작 변화 없음). 나머지 추가 규칙(`no-unassigned-vars`·`preserve-caught-error`)과 `globalThis`를 검사하게 된 `no-shadow-restricted-names`는 해당 없음. 린트 결과는 그대로(경고 20건, 오류 0건)이고 `npm audit` 0건 유지
 - **린트 경고 20건 정리 (원시 타이머 사용 규칙)**: 낭독(TTS)·음성 명령(STT)이 예약하는 타이머 9곳(포커스 낭독의 선택 낭독 지연, 하이라이트 제거 지연, 자동 낭독의 다음 요소 이동, Chrome 장문 발화 킵얼라이브 인터벌 2곳, 음성 명령의 쿨다운·재시작·명령 대기·명령 후 쿨다운)을 원시 `setTimeout`·`setInterval`에서 WAT의 추적 래퍼(`_setTimeout`·`_setInterval`)로 바꿔, 위젯 `cleanup()`이 추적 타이머를 지울 때 함께 취소되게 했다. 낭독 타이머는 각 모듈의 `destroy()`가 이미 정리하므로 한 겹 더 둔 안전장치다. 원시 타이머를 일부러 쓰는 11곳(래퍼 자신의 구현, Node 테스트용 대체 경로, Promise가 반드시 끝나게 하는 요청·로드 시간 제한)은 이유를 적은 `eslint-disable` 주석으로 표시했고, 쓸모없어진 예외 주석은 린트 오류로 알리도록 했다 (경고 20건 → 0건)
 
+### 수정
+- **위젯을 정리(`cleanup()`)해도 음성 명령이 계속 돌던 문제**: `cleanup()`은 낭독은 `ttsManager.destroy()`로 정리했지만 음성 명령(STT)은 멈추지 않았다. 음성 명령을 켠 채 `cleanup()`을 부르거나 페이지를 떠나면(`beforeunload`·`pagehide` 때 자동 호출) 음성 인식이 살아 있어, 인식이 끝날 때마다 다시 시작하며 마이크를 계속 쓰고, 화면 위 음성 명령 상태창(`#wat-voice-status`)도 남았다 (2.1.0부터). `STTManager.destroy()`를 추가해 `cleanup()`에서 부르도록 수정. 진행 중인 인식을 중단(`abort()`)하고 음성 명령 타이머와 상태창을 지운다. 위젯을 없애는 중이므로 낭독 정리와 같이 패널 UI 갱신과 `stt:stateChanged` 이벤트는 보내지 않는다
+
 ---
 
 ## [2.4.2] - 2026-12-16

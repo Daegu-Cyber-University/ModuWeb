@@ -7996,6 +7996,19 @@ var WATPlugin = (function (exports) {
 			}
 		}
 
+		/**
+		 * 음성 명령을 완전히 정리합니다. (인식 중단, 타이머, 상태창) — 위젯 cleanup()에서 호출
+		 * 위젯을 없애는 중이라 TTSManager.destroy()처럼 패널 UI 갱신과 상태 이벤트는 보내지 않는다
+		 */
+		destroy() {
+			try {
+				if (this.voiceCommand) this.voiceCommand.stop();
+			} catch (error) {
+				console.warn('Failed to stop VoiceCommand:', error);
+			}
+			this.currentState = this.states.INACTIVE;
+		}
+
 		_stopAllSTT() {
 			if (this.voiceCommand) this.voiceCommand.stop();
 
@@ -8792,7 +8805,12 @@ var WATPlugin = (function (exports) {
 					this.speechSynthesis.cancel();
 					this.state.set('plugin.currentUtterance', null);
 				}
-				
+
+				// 6-1. Clean up STT (켜진 음성 명령의 인식·타이머·상태창 정리 — 남겨 두면 인식이 끝날 때마다 다시 시작한다)
+				if (this.sttManager && typeof this.sttManager.destroy === 'function') {
+					this.sttManager.destroy();
+				}
+
 				// 7. Clean up WeakMap and cache
 				this._originalStyleMap = new WeakMap();
 				this._invalidateCache();
