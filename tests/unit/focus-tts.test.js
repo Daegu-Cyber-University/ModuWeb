@@ -17,7 +17,12 @@ function makeTTSManager() {
 	return {
 		plugin: {
 			textExtractor: { generateTextToRead: (element) => element.textContent.trim() },
-			showNotification: jest.fn()
+			showNotification: jest.fn(),
+			// WAT의 추적 타이머 래퍼 — 실제 타이머로 넘겨 가짜 타이머가 그대로 동작한다
+			_setTimeout: (cb, delay) => setTimeout(cb, delay),
+			_clearTimeout: id => clearTimeout(id),
+			_setInterval: (cb, delay) => setInterval(cb, delay),
+			_clearInterval: id => clearInterval(id)
 		},
 		config: { speechRate: 1 },
 		getSpeechLang: () => 'ko-KR',

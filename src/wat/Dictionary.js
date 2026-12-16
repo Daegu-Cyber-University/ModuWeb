@@ -139,6 +139,7 @@ export class Dictionary {
 			try {
 				const queryParams = new URLSearchParams(params);
 				const controller = new AbortController();
+				// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 				const timeoutId = setTimeout(() => controller.abort(), timeout);
 				try {
 					const response = await fetch(`${url}?${queryParams.toString()}`, {
@@ -179,6 +180,7 @@ export class Dictionary {
 			const callbackName = 'jsonpCallback_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
 
 			// 타임아웃 타이머
+			// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 			const timeoutId = setTimeout(() => {
 				cleanup();
 				reject(new Error('Dictionary request timeout'));

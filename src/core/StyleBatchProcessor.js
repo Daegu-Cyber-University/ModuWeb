@@ -42,6 +42,7 @@ export class StyleBatchProcessor {
 				this.frameId = requestAnimationFrame(() => this.processBatch());
 			} else {
 				// Node.js 환경 폴백 (테스트용)
+				// eslint-disable-next-line no-restricted-syntax -- requestAnimationFrame도 플러그인 래퍼도 없는 환경(Node 테스트)의 대체 경로
 				this.frameId = setTimeout(() => this.processBatch(), 0);
 			}
 		}
@@ -58,6 +59,7 @@ export class StyleBatchProcessor {
 				} else if (typeof requestAnimationFrame !== 'undefined') {
 					this.frameId = requestAnimationFrame(() => this.processBatch());
 				} else {
+					// eslint-disable-next-line no-restricted-syntax -- requestAnimationFrame도 플러그인 래퍼도 없는 환경(Node 테스트)의 대체 경로
 					this.frameId = setTimeout(() => this.processBatch(), 0);
 				}
 				return;

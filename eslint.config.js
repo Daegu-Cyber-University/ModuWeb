@@ -17,8 +17,9 @@ export default [
 			}
 		},
 		linterOptions: {
-			// ESLint 8은 쓰이지 않는 eslint-disable 주석을 알리지 않았다 — 같은 결과를 유지
-			reportUnusedDisableDirectives: 'off'
+			// 원시 타이머를 일부러 쓰는 곳은 이유를 적은 eslint-disable 주석으로 표시한다 —
+			// 코드가 바뀌어 주석이 쓸모없어지면 오류로 알려 주석이 남아 규칙을 가리지 않게 한다
+			reportUnusedDisableDirectives: 'error'
 		},
 		rules: {
 			'no-var': 'error',

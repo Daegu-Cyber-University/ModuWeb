@@ -268,7 +268,7 @@ export class AutoTTS {
 	 */
 	_startKeepAlive() {
 		this._stopKeepAlive();
-		this.keepAliveTimer = setInterval(() => {
+		this.keepAliveTimer = this.plugin._setInterval(() => {
 			if (window.speechSynthesis && window.speechSynthesis.speaking) {
 				window.speechSynthesis.pause();
 				window.speechSynthesis.resume();
@@ -281,13 +281,13 @@ export class AutoTTS {
 	 */
 	_stopKeepAlive() {
 		if (this.keepAliveTimer) {
-			clearInterval(this.keepAliveTimer);
+			this.plugin._clearInterval(this.keepAliveTimer);
 			this.keepAliveTimer = null;
 		}
 	}
 
 	_scheduleAutoAdvance() {
-		this.autoAdvanceTimer = setTimeout(() => {
+		this.autoAdvanceTimer = this.plugin._setTimeout(() => {
 			this.moveToNext();
 		}, this.ttsManager.config.autoAdvanceDelay);
 	}
@@ -334,7 +334,7 @@ export class AutoTTS {
 
 	_clearAutoAdvanceTimer() {
 		if (this.autoAdvanceTimer) {
-			clearTimeout(this.autoAdvanceTimer);
+			this.plugin._clearTimeout(this.autoAdvanceTimer);
 			this.autoAdvanceTimer = null;
 		}
 	}

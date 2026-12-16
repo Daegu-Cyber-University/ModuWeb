@@ -144,7 +144,7 @@ export class BaseTTS {
 	 */
 	_startKeepAlive() {
 		this._stopKeepAlive();
-		this.keepAliveTimer = setInterval(() => {
+		this.keepAliveTimer = this.plugin._setInterval(() => {
 			if (window.speechSynthesis && window.speechSynthesis.speaking) {
 				window.speechSynthesis.pause();
 				window.speechSynthesis.resume();
@@ -157,7 +157,7 @@ export class BaseTTS {
 	 */
 	_stopKeepAlive() {
 		if (this.keepAliveTimer) {
-			clearInterval(this.keepAliveTimer);
+			this.plugin._clearInterval(this.keepAliveTimer);
 			this.keepAliveTimer = null;
 		}
 	}
@@ -168,7 +168,7 @@ export class BaseTTS {
 	 */
 	_scheduleHighlightRemoval(delay = 500) {
 		this._clearHighlightRemoveTimer();
-		this.highlightRemoveTimer = setTimeout(() => {
+		this.highlightRemoveTimer = this.plugin._setTimeout(() => {
 			this.highlightRemoveTimer = null;
 			this._removeHighlight();
 		}, delay);
@@ -179,7 +179,7 @@ export class BaseTTS {
 	 */
 	_clearHighlightRemoveTimer() {
 		if (this.highlightRemoveTimer) {
-			clearTimeout(this.highlightRemoveTimer);
+			this.plugin._clearTimeout(this.highlightRemoveTimer);
 			this.highlightRemoveTimer = null;
 		}
 	}
