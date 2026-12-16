@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Assemble site
         run: |
@@ -106,12 +106,14 @@ jobs:
           touch _site/.nojekyll
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # v4부터 점 파일을 기본으로 빼므로 .nojekyll을 지금처럼 포함
+          include-hidden-files: true
 
   deploy:
     name: Deploy to GitHub Pages
@@ -124,4 +126,4 @@ jobs:
     steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
