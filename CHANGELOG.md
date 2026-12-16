@@ -9,6 +9,9 @@
 
 ## [Unreleased]
 
+### 변경
+- **CI·Pages·Release 워크플로의 액션을 Node 24 버전으로 올림**: Node 20을 대상으로 한 액션이 Node 24로 강제 실행된다는 지원 종료 경고가 떴다. `actions/checkout` v7, `actions/setup-node` v7, `actions/configure-pages` v6, `actions/upload-pages-artifact` v5(내부 `upload-artifact`도 Node 24), `actions/deploy-pages` v5, `softprops/action-gh-release` v3.0.6(SHA 고정 유지)으로 변경. upload-pages-artifact v4부터 점 파일을 기본으로 빼므로 `include-hidden-files: true`로 `.nojekyll`을 지금처럼 포함한다 (라이브러리 배포물에는 변화 없음)
+
 ---
 
 ## [2.4.2] - 2026-12-16
