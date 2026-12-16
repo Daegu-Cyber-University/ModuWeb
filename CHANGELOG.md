@@ -9,6 +9,9 @@
 
 ## [Unreleased]
 
+### 변경
+- **Jest가 루트 아래 `test/` 폴더(git 워크트리)를 건너뛰도록 설정**: 저장소 루트 아래 `test/`에 git 워크트리를 두면, 메인 체크아웃에서 `npm test`를 돌릴 때 워크트리 안의 사본 테스트까지 함께 실행돼 테스트 묶음 수가 두 배(46 → 92)로 잡혔다. 두 쪽 코드가 다를 때는 다른 브랜치의 결과가 섞이고, 같은 이름의 `package.json` 때문에 Jest가 모듈 이름 충돌 경고도 냈다. `jest.config.js`의 `testPathIgnorePatterns`·`modulePathIgnorePatterns`에 `<rootDir>/test/`를 넣어 테스트와 모듈 탐색 모두에서 뺐다. 루트 기준 경로라 `tests/`는 그대로 잡히고, 워크트리 안에서 돌릴 때도 영향이 없다 (라이브러리 배포물에는 변화 없음)
+
 ---
 
 ## [2.4.4] - 2026-12-16
