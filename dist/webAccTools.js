@@ -5687,12 +5687,14 @@ var WATPlugin = (function (exports) {
 			if (swatch) return this._t(`colorNames.${swatch.id}`);
 			const description = describeColor(hex);
 			if (!description) return hex;
-			const hue = this._t(`hues.${description.hue}`);
+			// 로케일 JSON은 번들과 따로 캐시된다(@2 배포는 최대 7일) — v2.4.0 로케일에는 hues.gray가 없고 회색이 colorNames.gray에 있다
+			const hue = this._t(`hues.${description.hue}`) || this._t(`colorNames.${description.hue}`);
 			const name = description.tone === 'base'
 				? hue
 				: this._t('colorPattern', { tone: this._t(`tones.${description.tone}`), hue });
 			// 견본에 없는 색이 견본 이름('노랑' 등)으로 불리면 같은 색으로 오해한다 — 겹치면 '계열'을 붙여 구분
-			return this._isSwatchName(name) ? this._t('similar', { name }) : name;
+			// (similar 키가 없는 옛 로케일이면 빈 문자열 대신 이름 그대로)
+			return (this._isSwatchName(name) && this._t('similar', { name })) || name;
 		}
 
 		/** 현재 로케일에서 견본 이름과 같은지 (영어는 대소문자만 다를 수 있어 무시) */

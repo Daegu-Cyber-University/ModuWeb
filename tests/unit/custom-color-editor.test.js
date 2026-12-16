@@ -164,6 +164,22 @@ describe('구조와 이름', () => {
 		expect(current).not.toContain('연회색');
 	});
 
+	test('캐시에 남은 v2.4.0 로케일(hues.gray·similar 없음)에서도 색 이름이 비거나 잘리지 않는다', () => {
+		// v2.4.0 로케일 모양: 회색은 colorNames.gray에 있고 hues.gray·similar 키는 없다
+		const oldKo = JSON.parse(JSON.stringify(ko));
+		const cc = oldKo.panel.settings.manage.options.customColors;
+		cc.colorNames.gray = cc.hues.gray;
+		delete cc.hues.gray;
+		delete cc.similar;
+		const plugin = makePlugin();
+		plugin.state.get = jest.fn(key => (key === 'locale' ? oldKo : undefined));
+		const editor = new CustomColorEditor(plugin);
+		expect(editor._colorName('#808080', 'bg')).toBe('회색');
+		expect(editor._colorName('#bebebe', 'bg')).toBe('밝은 회색');
+		// '계열' 문구가 없으면 견본 이름과 겹치더라도 빈 문자열 대신 색 이름 그대로
+		expect(editor._colorName('#e0d000', 'bg')).toBe(cc.colorNames.yellow);
+	});
+
 	test('ko 로케일의 모든 legend·label·button 문구가 비어 있지 않다', () => {
 		const { root } = mount();
 		root.querySelectorAll('legend, label, button, .wat-cc-subtitle').forEach(el => {
