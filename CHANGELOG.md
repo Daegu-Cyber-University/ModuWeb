@@ -11,6 +11,8 @@
 
 ### 변경
 - **CI·Pages·Release 워크플로의 액션을 Node 24 버전으로 올림**: Node 20을 대상으로 한 액션이 Node 24로 강제 실행된다는 지원 종료 경고가 떴다. `actions/checkout` v7, `actions/setup-node` v7, `actions/configure-pages` v6, `actions/upload-pages-artifact` v5(내부 `upload-artifact`도 Node 24), `actions/deploy-pages` v5, `softprops/action-gh-release` v3.0.6(SHA 고정 유지)으로 변경하고, CI에서 테스트·빌드를 돌리는 Node도 지원이 끝난 20에서 24로 올림. upload-pages-artifact v4부터 점 파일을 기본으로 빼므로 `include-hidden-files: true`로 `.nojekyll`을 지금처럼 포함한다 (라이브러리 배포물에는 변화 없음)
+- **개발 의존성 취약점 31건 정리 (`npm audit` 0건)**: `npm audit fix`로 critical 1건(`cross-spawn`)과 high 4건(`brace-expansion`·`browserslist`·`js-yaml`·`ws`) 등을 고쳤다. 지원이 끝난 ESLint 8은 ESLint 9로 올리고 설정을 `.eslintrc.json`에서 flat config(`eslint.config.js`)로 옮겼다. 규칙은 그대로이고, 9에서 기본값이 바뀐 `caughtErrors`·쓰이지 않는 disable 주석 보고는 8과 같게 맞춰 결과도 같다(경고 20건, 오류 0건). Jest 30.5.2(최신)가 내부에서 쓰는 `glob`(≤14.0.5)·`minimatch`(≤11.0.7)는 Jest가 새 버전을 낼 때까지 `package.json`의 `overrides`로 `glob` 14.0.9·`minimatch` 11.0.13을 쓰게 했다. `minimatch`는 test-exclude 아래에서만 바꿔 ESLint가 쓰는 3.x는 건드리지 않는다. 테스트 619개·커버리지 집계 대상(33개 파일)·빌드 결과물 모두 그대로 (라이브러리 배포물에는 변화 없음)
+- **개발용 Node 버전을 `.nvmrc`로 고정**: 개발 환경의 Node 버전(24)을 `.nvmrc`에 적고, CI의 `setup-node`도 `node-version-file: '.nvmrc'`로 같은 파일을 읽어 로컬과 CI의 버전을 한 곳에서 관리한다. `package.json`의 `engines`는 라이브러리 사용자를 위한 값이라 그대로 둔다
 
 ---
 
