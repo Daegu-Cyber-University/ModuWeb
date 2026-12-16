@@ -25,7 +25,12 @@ function makePlugin() {
 	const plugin = {
 		language: 'ko',
 		getLocalizedText: (key) => key.split('.').reduce((node, part) => (node ? node[part] : undefined), ko) || '',
-		showNotification: jest.fn()
+		showNotification: jest.fn(),
+		// WAT의 추적 타이머 래퍼 — 실제 타이머로 넘겨 가짜 타이머가 그대로 동작한다
+		_setTimeout: (cb, delay) => setTimeout(cb, delay),
+		_clearTimeout: id => clearTimeout(id),
+		_setInterval: (cb, delay) => setInterval(cb, delay),
+		_clearInterval: id => clearInterval(id)
 	};
 	plugin.textExtractor = new TextExtractor(plugin);
 	return plugin;

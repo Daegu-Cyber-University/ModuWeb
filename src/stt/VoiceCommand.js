@@ -208,13 +208,13 @@ export class VoiceCommand {
 	_startContinuousRecognition() {
 		// 이전 사이클의 commandTimeout이 남아 있으면 해제 (타이머 누수 방지)
 		if (this.timers.commandTimeout) {
-			clearTimeout(this.timers.commandTimeout);
+			this.plugin._clearTimeout(this.timers.commandTimeout);
 			this.timers.commandTimeout = null;
 		}
 
 		this._initializeRecognition();
 
-		this.timers.commandTimeout = setTimeout(() => {
+		this.timers.commandTimeout = this.plugin._setTimeout(() => {
 			if (this.currentState === this.states.WAITING ||
 				this.currentState === this.states.LISTENING) {
 				this._setState(this.states.COOLDOWN);
@@ -237,7 +237,7 @@ export class VoiceCommand {
 		this._clearAllTimers();
 		this._setState(this.states.COOLDOWN);
 
-		this.timers.cooldown = setTimeout(() => {
+		this.timers.cooldown = this.plugin._setTimeout(() => {
 			if (this.currentState === this.states.COOLDOWN) {
 				this._setState(this.states.WAITING);
 				this._startContinuousRecognition();
@@ -349,7 +349,7 @@ export class VoiceCommand {
 
 				// 재시작 전 기존 타이머를 정리하고, 재시작 타이머도 등록해 stop() 시 취소되도록 함
 				this._clearAllTimers();
-				this.timers.restart = setTimeout(() => {
+				this.timers.restart = this.plugin._setTimeout(() => {
 					if (this.currentState === this.states.WAITING) {
 						this._startContinuousRecognition();
 					}
@@ -456,7 +456,7 @@ export class VoiceCommand {
 
 	_clearAllTimers() {
 		Object.values(this.timers).forEach(timer => {
-			if (timer) clearTimeout(timer);
+			if (timer) this.plugin._clearTimeout(timer);
 		});
 		this.timers = {
 			cooldown: null,
@@ -502,7 +502,7 @@ export class VoiceCommand {
 				}
 
 				// 타이머로 등록해 stop() 시 _clearAllTimers()로 취소되도록 함 (좀비 재시작 방지)
-				this.timers.postCommand = setTimeout(() => {
+				this.timers.postCommand = this.plugin._setTimeout(() => {
 					this._startCooldown();
 				}, 1000);
 			} else {

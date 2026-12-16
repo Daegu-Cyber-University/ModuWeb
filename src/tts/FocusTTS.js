@@ -71,7 +71,7 @@ export class FocusTTS extends BaseTTS {
 	 */
 	_clearSelectionTimer() {
 		if (this.selectionTimer) {
-			clearTimeout(this.selectionTimer);
+			this.plugin._clearTimeout(this.selectionTimer);
 			this.selectionTimer = null;
 		}
 	}
@@ -128,7 +128,7 @@ export class FocusTTS extends BaseTTS {
 		}
 
 		this._clearSelectionTimer();
-		this.selectionTimer = setTimeout(() => {
+		this.selectionTimer = this.plugin._setTimeout(() => {
 			this.selectionTimer = null;
 			// 지연 사이에 disable() 된 경우 발화하지 않도록 재확인합니다.
 			if (!this.isEnabled) {

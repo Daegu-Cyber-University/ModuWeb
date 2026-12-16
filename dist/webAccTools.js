@@ -666,6 +666,7 @@ var WATPlugin = (function (exports) {
 					this.frameId = requestAnimationFrame(() => this.processBatch());
 				} else {
 					// Node.js 환경 폴백 (테스트용)
+					// eslint-disable-next-line no-restricted-syntax -- requestAnimationFrame도 플러그인 래퍼도 없는 환경(Node 테스트)의 대체 경로
 					this.frameId = setTimeout(() => this.processBatch(), 0);
 				}
 			}
@@ -682,6 +683,7 @@ var WATPlugin = (function (exports) {
 					} else if (typeof requestAnimationFrame !== 'undefined') {
 						this.frameId = requestAnimationFrame(() => this.processBatch());
 					} else {
+						// eslint-disable-next-line no-restricted-syntax -- requestAnimationFrame도 플러그인 래퍼도 없는 환경(Node 테스트)의 대체 경로
 						this.frameId = setTimeout(() => this.processBatch(), 0);
 					}
 					return;
@@ -2615,6 +2617,7 @@ var WATPlugin = (function (exports) {
 				try {
 					const queryParams = new URLSearchParams(params);
 					const controller = new AbortController();
+					// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 					const timeoutId = setTimeout(() => controller.abort(), timeout);
 					try {
 						const response = await fetch(`${url}?${queryParams.toString()}`, {
@@ -2655,6 +2658,7 @@ var WATPlugin = (function (exports) {
 				const callbackName = 'jsonpCallback_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
 
 				// 타임아웃 타이머
+				// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 				const timeoutId = setTimeout(() => {
 					cleanup();
 					reject(new Error('Dictionary request timeout'));
@@ -6010,7 +6014,7 @@ var WATPlugin = (function (exports) {
 		 */
 		_startKeepAlive() {
 			this._stopKeepAlive();
-			this.keepAliveTimer = setInterval(() => {
+			this.keepAliveTimer = this.plugin._setInterval(() => {
 				if (window.speechSynthesis && window.speechSynthesis.speaking) {
 					window.speechSynthesis.pause();
 					window.speechSynthesis.resume();
@@ -6023,13 +6027,13 @@ var WATPlugin = (function (exports) {
 		 */
 		_stopKeepAlive() {
 			if (this.keepAliveTimer) {
-				clearInterval(this.keepAliveTimer);
+				this.plugin._clearInterval(this.keepAliveTimer);
 				this.keepAliveTimer = null;
 			}
 		}
 
 		_scheduleAutoAdvance() {
-			this.autoAdvanceTimer = setTimeout(() => {
+			this.autoAdvanceTimer = this.plugin._setTimeout(() => {
 				this.moveToNext();
 			}, this.ttsManager.config.autoAdvanceDelay);
 		}
@@ -6076,7 +6080,7 @@ var WATPlugin = (function (exports) {
 
 		_clearAutoAdvanceTimer() {
 			if (this.autoAdvanceTimer) {
-				clearTimeout(this.autoAdvanceTimer);
+				this.plugin._clearTimeout(this.autoAdvanceTimer);
 				this.autoAdvanceTimer = null;
 			}
 		}
@@ -6227,7 +6231,7 @@ var WATPlugin = (function (exports) {
 		 */
 		_startKeepAlive() {
 			this._stopKeepAlive();
-			this.keepAliveTimer = setInterval(() => {
+			this.keepAliveTimer = this.plugin._setInterval(() => {
 				if (window.speechSynthesis && window.speechSynthesis.speaking) {
 					window.speechSynthesis.pause();
 					window.speechSynthesis.resume();
@@ -6240,7 +6244,7 @@ var WATPlugin = (function (exports) {
 		 */
 		_stopKeepAlive() {
 			if (this.keepAliveTimer) {
-				clearInterval(this.keepAliveTimer);
+				this.plugin._clearInterval(this.keepAliveTimer);
 				this.keepAliveTimer = null;
 			}
 		}
@@ -6251,7 +6255,7 @@ var WATPlugin = (function (exports) {
 		 */
 		_scheduleHighlightRemoval(delay = 500) {
 			this._clearHighlightRemoveTimer();
-			this.highlightRemoveTimer = setTimeout(() => {
+			this.highlightRemoveTimer = this.plugin._setTimeout(() => {
 				this.highlightRemoveTimer = null;
 				this._removeHighlight();
 			}, delay);
@@ -6262,7 +6266,7 @@ var WATPlugin = (function (exports) {
 		 */
 		_clearHighlightRemoveTimer() {
 			if (this.highlightRemoveTimer) {
-				clearTimeout(this.highlightRemoveTimer);
+				this.plugin._clearTimeout(this.highlightRemoveTimer);
 				this.highlightRemoveTimer = null;
 			}
 		}
@@ -6837,7 +6841,7 @@ var WATPlugin = (function (exports) {
 		 */
 		_clearSelectionTimer() {
 			if (this.selectionTimer) {
-				clearTimeout(this.selectionTimer);
+				this.plugin._clearTimeout(this.selectionTimer);
 				this.selectionTimer = null;
 			}
 		}
@@ -6894,7 +6898,7 @@ var WATPlugin = (function (exports) {
 			}
 
 			this._clearSelectionTimer();
-			this.selectionTimer = setTimeout(() => {
+			this.selectionTimer = this.plugin._setTimeout(() => {
 				this.selectionTimer = null;
 				// 지연 사이에 disable() 된 경우 발화하지 않도록 재확인합니다.
 				if (!this.isEnabled) {
@@ -7506,13 +7510,13 @@ var WATPlugin = (function (exports) {
 		_startContinuousRecognition() {
 			// 이전 사이클의 commandTimeout이 남아 있으면 해제 (타이머 누수 방지)
 			if (this.timers.commandTimeout) {
-				clearTimeout(this.timers.commandTimeout);
+				this.plugin._clearTimeout(this.timers.commandTimeout);
 				this.timers.commandTimeout = null;
 			}
 
 			this._initializeRecognition();
 
-			this.timers.commandTimeout = setTimeout(() => {
+			this.timers.commandTimeout = this.plugin._setTimeout(() => {
 				if (this.currentState === this.states.WAITING ||
 					this.currentState === this.states.LISTENING) {
 					this._setState(this.states.COOLDOWN);
@@ -7535,7 +7539,7 @@ var WATPlugin = (function (exports) {
 			this._clearAllTimers();
 			this._setState(this.states.COOLDOWN);
 
-			this.timers.cooldown = setTimeout(() => {
+			this.timers.cooldown = this.plugin._setTimeout(() => {
 				if (this.currentState === this.states.COOLDOWN) {
 					this._setState(this.states.WAITING);
 					this._startContinuousRecognition();
@@ -7647,7 +7651,7 @@ var WATPlugin = (function (exports) {
 
 					// 재시작 전 기존 타이머를 정리하고, 재시작 타이머도 등록해 stop() 시 취소되도록 함
 					this._clearAllTimers();
-					this.timers.restart = setTimeout(() => {
+					this.timers.restart = this.plugin._setTimeout(() => {
 						if (this.currentState === this.states.WAITING) {
 							this._startContinuousRecognition();
 						}
@@ -7754,7 +7758,7 @@ var WATPlugin = (function (exports) {
 
 		_clearAllTimers() {
 			Object.values(this.timers).forEach(timer => {
-				if (timer) clearTimeout(timer);
+				if (timer) this.plugin._clearTimeout(timer);
 			});
 			this.timers = {
 				cooldown: null,
@@ -7800,7 +7804,7 @@ var WATPlugin = (function (exports) {
 					}
 
 					// 타이머로 등록해 stop() 시 _clearAllTimers()로 취소되도록 함 (좀비 재시작 방지)
-					this.timers.postCommand = setTimeout(() => {
+					this.timers.postCommand = this.plugin._setTimeout(() => {
 						this._startCooldown();
 					}, 1000);
 				} else {
@@ -9396,9 +9400,11 @@ var WATPlugin = (function (exports) {
 				// Ensure tracking collections are initialized
 				if (!this._timers) {
 					console.warn('[WAT] Timer tracking not initialized, using fallback');
+					// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 					return setTimeout(callback, delay, ...args);
 				}
 
+				// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 				const timerId = setTimeout((...callbackArgs) => {
 					this._timers.delete(timerId); // Auto-remove on completion
 					callback.apply(this, callbackArgs);
@@ -9420,9 +9426,11 @@ var WATPlugin = (function (exports) {
 				// Ensure tracking collections are initialized
 				if (!this._intervals) {
 					console.warn('[WAT] Interval tracking not initialized, using fallback');
+					// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 					return setInterval(callback, delay, ...args);
 				}
 
+				// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 				const intervalId = setInterval(callback, delay, ...args);
 				this._intervals.add(intervalId);
 				return intervalId;
@@ -11597,6 +11605,7 @@ var WATPlugin = (function (exports) {
 						};
 						
 						// 타임아웃 설정 (30초)
+						// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 						const timeout = setTimeout(() => {
 							console.warn(`CSS load timeout: ${path}`);
 							if (link.parentNode) {
@@ -13721,6 +13730,7 @@ var WATPlugin = (function (exports) {
 							resolve();
 						} else {
 							elapsed += checkInterval;
+							// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 							setTimeout(checkConfig, checkInterval);
 						}
 					};
@@ -13937,6 +13947,7 @@ var WATPlugin = (function (exports) {
 				const start = Date.now();
 				
 				while (!this._configLoaded && (Date.now() - start) < timeout) {
+					// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 					await new Promise(resolve => setTimeout(resolve, 50));
 				}
 				

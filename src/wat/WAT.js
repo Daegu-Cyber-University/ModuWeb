@@ -1368,9 +1368,11 @@ export class WAT {
 			// Ensure tracking collections are initialized
 			if (!this._timers) {
 				console.warn('[WAT] Timer tracking not initialized, using fallback');
+				// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 				return setTimeout(callback, delay, ...args);
 			}
 
+			// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 			const timerId = setTimeout((...callbackArgs) => {
 				this._timers.delete(timerId); // Auto-remove on completion
 				callback.apply(this, callbackArgs);
@@ -1392,9 +1394,11 @@ export class WAT {
 			// Ensure tracking collections are initialized
 			if (!this._intervals) {
 				console.warn('[WAT] Interval tracking not initialized, using fallback');
+				// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 				return setInterval(callback, delay, ...args);
 			}
 
+			// eslint-disable-next-line no-restricted-syntax -- 래퍼 자신의 구현이라 원시 타이머를 쓴다
 			const intervalId = setInterval(callback, delay, ...args);
 			this._intervals.add(intervalId);
 			return intervalId;
@@ -3569,6 +3573,7 @@ export class WAT {
 					};
 					
 					// 타임아웃 설정 (30초)
+					// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 					const timeout = setTimeout(() => {
 						console.warn(`CSS load timeout: ${path}`);
 						if (link.parentNode) {
@@ -5693,6 +5698,7 @@ export class WAT {
 						resolve();
 					} else {
 						elapsed += checkInterval;
+						// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 						setTimeout(checkConfig, checkInterval);
 					}
 				};
@@ -5909,6 +5915,7 @@ export class WAT {
 			const start = Date.now();
 			
 			while (!this._configLoaded && (Date.now() - start) < timeout) {
+				// eslint-disable-next-line no-restricted-syntax -- Promise가 반드시 끝나게 하는 시간 제한 — 래퍼로 등록하면 플러그인 정리 때 지워져 Promise가 끝나지 않는다
 				await new Promise(resolve => setTimeout(resolve, 50));
 			}
 			
